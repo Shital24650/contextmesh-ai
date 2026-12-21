@@ -12,7 +12,9 @@
     "@forge/bridge": "^5.0.0",
     "@forge/react": "^11.0.0",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "react-dom": "^18.2.0",
+    "@forge/api": "^6.0.0",
+    "@forge/resolver": "^1.6.0"
   },
   "devDependencies": {
     "@forge/cli": "^10.0.0",
