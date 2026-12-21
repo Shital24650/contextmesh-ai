@@ -4,3 +4,4 @@ static/hello-world/build/
 .env.*
 !.env.example
 .atlassian/
+.forge/
