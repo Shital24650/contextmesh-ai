@@ -1,11 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeIssueLinks } from "../src/issue-links";
+import { getCurrentIssueKey } from "../src/context";
 
-test("resolver data contract has a safe empty relationship result when Jira returns no links", () => {
-  assert.deepEqual(normalizeIssueLinks([]), []);
+test("accepts the issue key supplied by Forge invocation context", () => {
+  assert.equal(getCurrentIssueKey({ extension: { issue: { key: "CTX-42" } } }), "CTX-42");
 });
 
-test("resolver link output never fabricates a target key", () => {
-  assert.deepEqual(normalizeIssueLinks([{ type: { name: "Blocks" }, outwardIssue: { fields: { summary: "No key" } } }]), []);
+test("rejects missing, malformed, or client-independent context", () => {
+  assert.throws(() => getCurrentIssueKey(undefined), /context is unavailable/);
+  assert.throws(() => getCurrentIssueKey({ extension: { issue: {} } }), /context is unavailable/);
+  assert.throws(() => getCurrentIssueKey({ extension: { issue: { key: "ctx-42" } } }), /context is unavailable/);
 });
