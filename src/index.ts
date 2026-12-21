@@ -1,15 +1,12 @@
 import Resolver from "@forge/resolver";
 import api, { route } from "@forge/api";
+import { getCurrentIssueKey } from "./context";
 import { normalizeIssueLinks } from "./issue-links";
 
 const resolver = new Resolver();
 
 resolver.define("getIssueContext", async ({ context }) => {
-  const issueKey = context?.extension?.issue?.key;
-  if (typeof issueKey !== "string" || !/^[A-Z][A-Z0-9_]*-\\d+$/.test(issueKey)) {
-    throw new Error("The current Jira issue context is unavailable.");
-  }
-
+  const issueKey = getCurrentIssueKey(context);
   const response = await api.asUser().requestJira(
     route`/rest/api/3/issue/${issueKey}?fields=summary,status,assignee,priority,issuelinks,project,updated`,
     { headers: { Accept: "application/json" } }
