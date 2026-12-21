@@ -1,0 +1,52 @@
+name: Register ContextMesh Forge app
+
+on:
+  workflow_dispatch:
+    inputs:
+      developer_space_id:
+        description: Atlassian Developer Space ID
+        required: true
+        default: 6be0abbc-78f0-4fc2-b58e-d417cb86c14b
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    env:
+      FORGE_NON_INTERACTIVE: "on"
+      FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+      FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+      DEVELOPER_SPACE_ID: ${{ inputs.developer_space_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check required Atlassian credentials
+        shell: bash
+        run: |
+          if [ -z "$FORGE_EMAIL" ] || [ -z "$FORGE_API_TOKEN" ]; then
+            echo "::error::Add the FORGE_EMAIL and FORGE_API_TOKEN repository secrets before running registration."
+            exit 1
+          fi
+      - name: Install project dependencies
+        run: npm install
+      - name: Register existing Forge app in the selected Developer Space
+        run: npx forge register --non-interactive --accept-terms --developer-space-id "$DEVELOPER_SPACE_ID" contextmesh-ai
+      - name: Commit the generated Forge app ID
+        shell: bash
+        run: |
+          if git diff --quiet -- manifest.yml; then
+            echo "::error::Forge registration completed but manifest.yml did not change. Check the CLI output and app registration state."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.yml
+          git commit -m "Register ContextMesh AI Forge app"
+          git push
